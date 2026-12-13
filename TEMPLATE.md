@@ -5,7 +5,7 @@ Joined GitHub **{{ ACCOUNT_AGE }}** years ago.
 I build the layer other people build on: design systems with UX, tooling and frontend with engineering, and the AI workflows changing how teams ship.
 
 - 🐝 **Day job:** Staff Design Engineer (*"Keeper of Agent Hive Apiary"*) at **Google** (Payments & Wallet, Singapore). Previously Search (Sports, Finance, Japan, India) and Next Billion Users.
-- 🧠 **Human systems:** **APAC Neurodiversity Lead** for Google's Disability Alliance ERG · **Faculty-in-Training** at [Gold Mind Academy](https://goldmindacademy.com/) · **ExCo Member** at **SPARK** (Singapore).
+- 🧠 **Human systems:** **Asia Pacific Neurodiversity Lead** for Google's Disability Alliance ERG · **Faculty-in-Training** at [Gold Mind Academy](https://goldmindacademy.com/) · **ExCo Member** at **SPARK** (Singapore).
 - 🛠️ **Exploring:** Multi-agent orchestration playbooks across PM/UX/Eng, local-first AI workflows, and executive function systems for neurodivergent minds and parents.
 
 ## 📊 Stats
