@@ -272,10 +272,12 @@ async function graphqlQuery(token, query, variables = {}) {
   }
 }
 
+const TARGET_USER = process.env.GITHUB_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || 'rajeefmk'
+
 async function fetchUserInfo(token, fromDate, toDate) {
   const query = `
-    query {
-      viewer {
+    query($login: String!) {
+      user(login: $login) {
         id
         login
         createdAt
@@ -332,7 +334,7 @@ async function fetchUserInfo(token, fromDate, toDate) {
       }
     }
   `
-  return graphqlQuery(token, query)
+  return graphqlQuery(token, query, { login: TARGET_USER })
 }
 
 async function fetchAllTimeContributions(token, years, username, repoSlug) {
@@ -343,8 +345,8 @@ async function fetchAllTimeContributions(token, years, username, repoSlug) {
     const from = `${year}-01-01T00:00:00Z`
     const to = `${year}-12-31T23:59:59Z`
     const query = `
-      query {
-        viewer {
+      query($login: String!) {
+        user(login: $login) {
           contributionsCollection(from: "${from}", to: "${to}") {
             totalCommitContributions
             totalIssueContributions
@@ -380,8 +382,8 @@ async function fetchAllTimeContributions(token, years, username, repoSlug) {
         }
       }
     `
-    const data = await graphqlQuery(token, query)
-    const cc = data.viewer.contributionsCollection
+    const data = await graphqlQuery(token, query, { login: username })
+    const cc = data.user.contributionsCollection
     
     const excludedCommits = cc.commitContributionsByRepository?.find(c => isExcludedRepo(c.repository, username, repoSlug))?.contributions?.totalCount || 0
     const excludedIssues = cc.issueContributionsByRepository?.find(c => isExcludedRepo(c.repository, username, repoSlug))?.contributions?.totalCount || 0
@@ -412,8 +414,8 @@ async function fetchTotalStars(token) {
 
   while (hasNextPage) {
     const query = `
-      query($cursor: String) {
-        viewer {
+      query($login: String!, $cursor: String) {
+        user(login: $login) {
           repositories(first: 100, after: $cursor, ownerAffiliations: OWNER, privacy: PUBLIC) {
             pageInfo {
               hasNextPage
@@ -426,8 +428,8 @@ async function fetchTotalStars(token) {
         }
       }
     `
-    const data = await graphqlQuery(token, query, { cursor })
-    const repoPage = data.viewer.repositories
+    const data = await graphqlQuery(token, query, { login: TARGET_USER, cursor })
+    const repoPage = data.user.repositories
     totalStars += repoPage.nodes.reduce((sum, r) => sum + r.stargazerCount, 0)
     hasNextPage = repoPage.pageInfo.hasNextPage
     cursor = repoPage.pageInfo.endCursor
@@ -692,7 +694,7 @@ async function main() {
   console.log(`Fetching commits since: ${fromDate}`)
   
   const userInfo = await fetchUserInfo(token, fromDate, toDate)
-  const viewer = userInfo.viewer
+  const viewer = userInfo.user
   console.log(`Fetching stats for user: ${viewer.login}`)
   
   const repoSlug = process.env.GITHUB_REPOSITORY
